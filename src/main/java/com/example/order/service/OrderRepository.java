@@ -1,0 +1,58 @@
+package com.example.order.service;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Repository;
+
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class OrderRepository {
+
+    private final JdbcTemplate jdbcTemplate;
+
+    private final RowMapper<Order> rowMapper = (rs, rowNum) -> new Order(
+            rs.getLong("id"),
+            rs.getLong("product_id"),
+            rs.getInt("quantity"),
+            rs.getBigDecimal("total_price"),
+            rs.getString("status"));
+
+    public OrderRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    public Order save(Order order) {
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO orders (product_id, quantity, total_price, status) VALUES (?, ?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setLong(1, order.productId());
+            ps.setInt(2, order.quantity());
+            ps.setBigDecimal(3, order.totalPrice());
+            ps.setString(4, order.status());
+            return ps;
+        }, keyHolder);
+        long newId = keyHolder.getKey().longValue();
+        return new Order(newId, order.productId(), order.quantity(), order.totalPrice(), order.status());
+    }
+
+    public Optional<Order> findById(long id) {
+        return jdbcTemplate.query(
+                        "SELECT id, product_id, quantity, total_price, status FROM orders WHERE id = ?",
+                        rowMapper, id)
+                .stream()
+                .findFirst();
+    }
+
+    public List<Order> findAll() {
+        return jdbcTemplate.query(
+                "SELECT id, product_id, quantity, total_price, status FROM orders ORDER BY id", rowMapper);
+    }
+}
