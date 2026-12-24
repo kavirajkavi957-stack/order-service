@@ -26,13 +26,16 @@ public class OrderController {
 
     private final ProductClient productClient;
     private final OrderRepository orderRepository;
+    private final OrderEventPublisher eventPublisher;
     private final CircuitBreakerFactory<?, ?> circuitBreakerFactory;
 
     public OrderController(ProductClient productClient,
                            OrderRepository orderRepository,
+                           OrderEventPublisher eventPublisher,
                            CircuitBreakerFactory<?, ?> circuitBreakerFactory) {
         this.productClient = productClient;
         this.orderRepository = orderRepository;
+        this.eventPublisher = eventPublisher;
         this.circuitBreakerFactory = circuitBreakerFactory;
     }
 
@@ -90,6 +93,8 @@ public class OrderController {
         BigDecimal total = product.price().multiply(BigDecimal.valueOf(request.quantity()));
         Order saved = orderRepository.save(
                 new Order(null, product.id(), request.quantity(), total, "CREATED"));
+
+        eventPublisher.publishOrderCreated(saved);
 
         return ResponseEntity
                 .created(URI.create("/api/v1/orders/" + saved.id()))
