@@ -7,7 +7,6 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -54,5 +53,11 @@ public class OrderRepository {
     public List<Order> findAll() {
         return jdbcTemplate.query(
                 "SELECT id, product_id, quantity, total_price, status FROM orders ORDER BY id", rowMapper);
+    }
+
+    /** Only a PENDING order can change, so a repeated event does nothing. */
+    public int updateStatus(long id, String status) {
+        return jdbcTemplate.update(
+                "UPDATE orders SET status = ? WHERE id = ? AND status = 'PENDING'", status, id);
     }
 }

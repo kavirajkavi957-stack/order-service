@@ -30,7 +30,7 @@ class OrderEventPublisherTest {
     void publishesOrderIdProductIdAndQuantity() {
         publisher.publishOrderCreated(order);
 
-        verify(kafkaTemplate).send("order-created", "7", "7,6,2");
+        verify(kafkaTemplate).send("order-created", "7", "7,6,2,110000.00");
     }
 
     @Test

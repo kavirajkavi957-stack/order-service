@@ -92,7 +92,7 @@ public class OrderController {
 
         BigDecimal total = product.price().multiply(BigDecimal.valueOf(request.quantity()));
         Order saved = orderRepository.save(
-                new Order(null, product.id(), request.quantity(), total, "CREATED"));
+                new Order(null, product.id(), request.quantity(), total, "PENDING"));
 
         eventPublisher.publishOrderCreated(saved);
 

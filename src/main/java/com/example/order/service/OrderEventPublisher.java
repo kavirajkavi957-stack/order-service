@@ -26,7 +26,7 @@ public class OrderEventPublisher {
     }
 
     public void publishOrderCreated(Order order) {
-        String message = order.id() + "," + order.productId() + "," + order.quantity();
+        String message = order.id() + "," + order.productId() + "," + order.quantity() + "," + order.totalPrice().toPlainString();
         try {
             kafkaTemplate.send(TOPIC, String.valueOf(order.id()), message);
             log.info("Published order-created event: {}", message);

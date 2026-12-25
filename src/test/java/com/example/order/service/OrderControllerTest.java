@@ -150,7 +150,7 @@ class OrderControllerTest {
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
         verify(orderRepository).save(captor.capture());
         assertEquals(new BigDecimal("110000.00"), captor.getValue().totalPrice());
-        assertEquals("CREATED", captor.getValue().status());
+        assertEquals("PENDING", captor.getValue().status());
         verify(eventPublisher).publishOrderCreated(saved);
     }
 
