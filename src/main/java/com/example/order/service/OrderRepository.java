@@ -7,7 +7,7 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -32,7 +32,7 @@ public class OrderRepository {
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
                     "INSERT INTO orders (product_id, quantity, total_price, status) VALUES (?, ?, ?, ?)",
-                    Statement.RETURN_GENERATED_KEYS);
+                    new String[] {"id"});
             ps.setLong(1, order.productId());
             ps.setInt(2, order.quantity());
             ps.setBigDecimal(3, order.totalPrice());
