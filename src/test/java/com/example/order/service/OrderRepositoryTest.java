@@ -29,7 +29,7 @@ class OrderRepositoryTest {
                   product_id BIGINT NOT NULL,
                   quantity INT NOT NULL,
                   total_price DECIMAL(12,2) NOT NULL,
-                  status VARCHAR(20) NOT NULL,
+                  status VARCHAR(20) NOT NULL, created_by VARCHAR(100),
                   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )""");
 

@@ -92,7 +92,7 @@ public class OrderController {
 
         BigDecimal total = product.price().multiply(BigDecimal.valueOf(request.quantity()));
         Order saved = orderRepository.save(
-                new Order(null, product.id(), request.quantity(), total, "PENDING"));
+                new Order(null, product.id(), request.quantity(), total, "PENDING", currentUser()));
 
         eventPublisher.publishOrderCreated(saved);
 
@@ -101,10 +101,26 @@ public class OrderController {
                 .body(saved);
     }
 
+    private static org.springframework.security.core.Authentication auth() {
+        return org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    }
+
+    private String currentUser() {
+        return auth() == null ? null : auth().getName();
+    }
+
+    private boolean canView(Order order) {
+        if (auth() == null) {
+            return false;
+        }
+        boolean admin = auth().getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        return admin || auth().getName().equals(order.createdBy());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<Order> getById(@PathVariable long id) {
         return orderRepository.findById(id)
-                .map(ResponseEntity::ok)
+                .filter(this::canView).map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 

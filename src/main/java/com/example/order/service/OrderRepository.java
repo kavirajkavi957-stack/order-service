@@ -20,7 +20,7 @@ public class OrderRepository {
             rs.getLong("product_id"),
             rs.getInt("quantity"),
             rs.getBigDecimal("total_price"),
-            rs.getString("status"));
+            rs.getString("status"), rs.getString("created_by"));
 
     public OrderRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -30,21 +30,21 @@ public class OrderRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
-                    "INSERT INTO orders (product_id, quantity, total_price, status) VALUES (?, ?, ?, ?)",
+                    "INSERT INTO orders (product_id, quantity, total_price, status, created_by) VALUES (?, ?, ?, ?, ?)",
                     new String[] {"id"});
             ps.setLong(1, order.productId());
             ps.setInt(2, order.quantity());
             ps.setBigDecimal(3, order.totalPrice());
-            ps.setString(4, order.status());
+            ps.setString(4, order.status()); ps.setString(5, order.createdBy());
             return ps;
         }, keyHolder);
         long newId = keyHolder.getKey().longValue();
-        return new Order(newId, order.productId(), order.quantity(), order.totalPrice(), order.status());
+        return new Order(newId, order.productId(), order.quantity(), order.totalPrice(), order.status(), order.createdBy());
     }
 
     public Optional<Order> findById(long id) {
         return jdbcTemplate.query(
-                        "SELECT id, product_id, quantity, total_price, status FROM orders WHERE id = ?",
+                        "SELECT id, product_id, quantity, total_price, status, created_by FROM orders WHERE id = ?",
                         rowMapper, id)
                 .stream()
                 .findFirst();
@@ -52,7 +52,7 @@ public class OrderRepository {
 
     public List<Order> findAll() {
         return jdbcTemplate.query(
-                "SELECT id, product_id, quantity, total_price, status FROM orders ORDER BY id", rowMapper);
+                "SELECT id, product_id, quantity, total_price, status, created_by FROM orders ORDER BY id", rowMapper);
     }
 
     /** Only a PENDING order can change, so a repeated event does nothing. */

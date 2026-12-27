@@ -1,8 +1,11 @@
 package com.example.order.service;
 
+import org.apache.kafka.clients.admin.NewTopic;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Bean;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -16,6 +19,11 @@ public class OrderStatusListener {
         this.orderRepository = orderRepository;
     }
 
+    @Bean
+    public NewTopic stockRejectedTopic() {
+        return TopicBuilder.name("stock-rejected").partitions(1).replicas(1).build();
+    }
+
     @KafkaListener(topics = "payment-completed")
     public void onPaymentCompleted(String message) {
         update(message, "PAID");
@@ -24,6 +32,11 @@ public class OrderStatusListener {
     @KafkaListener(topics = "payment-failed")
     public void onPaymentFailed(String message) {
         update(message, "PAYMENT_FAILED");
+    }
+
+    @KafkaListener(topics = "stock-rejected")
+    public void onStockRejected(String message) {
+        update(message, "STOCK_REJECTED");
     }
 
     private void update(String message, String status) {

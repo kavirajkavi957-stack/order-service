@@ -48,7 +48,7 @@ class OrderControllerTest {
 
     @SuppressWarnings("unchecked")
     @BeforeEach
-    void setUp() {
+    void setUp() { org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(new org.springframework.security.authentication.TestingAuthenticationToken("admin", "n/a", "ROLE_ADMIN"));
         lenient().when(circuitBreakerFactory.create("productService")).thenReturn(circuitBreaker);
         // behave like a real circuit breaker: run the supplier, use the fallback on failure
         lenient().when(circuitBreaker.run(any(Supplier.class), any(Function.class))).thenAnswer(invocation -> {
